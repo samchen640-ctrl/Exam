@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仰角大於 30° EIRP 法規與測試實務測驗</title>
+  <style>
+    :root {
+      --primary: #004b8d;      /* Sporton 企業藍 */
+      --secondary: #008a4b;    /* Sporton 企業綠 */
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --wrong-bg: #fef2f2;
+      --wrong-border: #ef4444;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft JhengHei", sans-serif; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #0066b3);
+      color: white;
+      padding: 28px 32px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 75, 141, 0.15);
+      border-bottom: 5px solid var(--secondary);
+    }
+
+    header h1 { margin: 0 0 8px 0; font-size: 1.65rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+
+    .tester-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border-top: 4px solid var(--secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tester-field {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .tester-field label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+
+    .tester-field input {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .tester-field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 75, 141, 0.12);
+    }
+
+    .question-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      border-left: 5px solid var(--primary);
+      transition: all 0.2s ease;
+    }
+
+    .question-card.app-question {
+      border-left-color: var(--secondary);
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .q-tag {
+      font-size: 0.78rem;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: #e0ecf8;
+      color: var(--primary);
+    }
+
+    .app-question .q-tag {
+      background: #dcfce7;
+      color: var(--secondary);
+    }
+
+    .q-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 6px 0 14px 0;
+    }
+
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0 16px 0;
+      text-align: center;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .option-label:hover {
+      background: #f1f5f9;
+      border-color: var(--primary);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      margin-right: 12px;
+      accent-color: var(--primary);
+      transform: scale(1.15);
+    }
+
+    .option-label.correct-opt {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      font-weight: 600;
+    }
+
+    .option-label.wrong-opt {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border-left: 4px solid #64748b;
+      font-size: 0.93rem;
+    }
+
+    .explanation.show { display: block; }
+    .explanation.pass { border-left-color: var(--correct-border); background: #f0fdf4; }
+    .explanation.fail { border-left-color: var(--wrong-border); background: #fef2f2; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      padding: 13px 28px;
+      font-size: 1.02rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-submit {
+      background: var(--secondary);
+      color: white;
+      box-shadow: 0 4px 10px rgba(0, 138, 75, 0.25);
+    }
+
+    .btn-download {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 10px rgba(0, 75, 141, 0.25);
+    }
+
+    .btn-reset {
+      background: #64748b;
+      color: white;
+    }
+
+    #result-panel {
+      display: none;
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      border-top: 6px solid var(--secondary);
+    }
+
+    .score-num {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 6px 0;
+    }
+
+    .js-preview {
+      margin-top: 16px;
+      text-align: left;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <span class="badge">RF 認證技術評量 • V1.03</span>
+    <h1>仰角大於 30° EIRP 法規與測試實務測驗</h1>
+    <p>涵蓋法規背景、限值規範、安裝情境定義、仰角座標轉換應用判斷與電波暗室量測要求（共 10 題，每題 10 分）</p>
+  </header>
+
+  <div class="tester-card">
+    <div class="tester-field">
+      <label for="tester-name">測試者姓名 <span style="color:#ef4444;">*</span></label>
+      <input type="text" id="tester-name" placeholder="請輸入您的姓名（例如：王小明）" required>
+    </div>
+    <div class="tester-field">
+      <label for="tester-dept">部門 / 工號（選填）</label>
+      <input type="text" id="tester-dept" placeholder="例如：RF 認證部 / SP12345">
+    </div>
+  </div>
+
+  <div id="result-panel">
+    <div id="result-tester-info" style="font-weight:700; color:var(--primary); font-size:1.1rem;"></div>
+    <div style="margin-top:4px; color:var(--muted);">測驗總分</div>
+    <div class="score-num" id="score-display">0 / 100</div>
+    <div id="score-comment" style="color: var(--text); font-weight: 500; margin-bottom: 12px;"></div>
+    <div style="font-size: 0.9rem; color: var(--secondary); font-weight: bold;">
+      ✅ 作答紀錄已自動儲存為 <code>.js</code> 檔案並觸發下載！（亦可點擊下方按鈕再次下載）
+    </div>
+    <pre class="js-preview" id="js-preview-box"></pre>
+  </div>
+
+  <form id="quiz-form"></form>
+
+  <div class="controls">
+    <button type="button" class="btn-submit" onclick="submitQuiz()">送出答案並儲存為 .js 檔</button>
+    <button type="button" class="btn-download" id="re-download-btn" style="display:none;" onclick="downloadLatestJS()">再次下載 .js 紀錄檔</button>
+    <button type="button" class="btn-reset" onclick="resetQuiz()">重新作答</button>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      id: 1,
+      type: "基礎觀念",
+      isApp: false,
+      question: "1. 根據法規制定背景（Background），為何 FCC 與 IC 要限制室外無線設備在「距離地平線仰角大於 30°（Elevation angle > 30°）」的 EIRP 輻射功率？",
+      options: [
+        "為了減少對地面相鄰 Wi-Fi 基地台的同頻干擾",
+        "為了保護固定衛星通訊系統（Fixed Satellite Communications System）免受地面發射器的訊號干擾",
+        "為了降低天線高仰角輻射對人體造成的電磁波吸收率（SAR）",
+        "為了避免影響低空飛行的民航機無線電導航訊號"
+      ],
+      answer: 1,
+      explanation: "簡報第 4 頁明確指出，限制地平線仰角大於 30° 的側瓣（Side lobe）或主波束 EIRP，主要目的是保護空中的固定衛星通訊系統（Fixed Satellite Communications System）不受地面發射設備干擾。"
+    },
+    {
+      id: 2,
+      type: "法規限值",
+      isApp: false,
+      question: "2. 依據 FCC 與 IC 法規要求，針對適用頻段（如 FCC UNII-1/5/7、IC UNII 5~7）的 Outdoor Standard Power AP 與 Fixed Client 設備，其仰角大於 30° 的 EIRP 限值為何？",
+      options: [
+        "≤ 30 dBm (1 W)",
+        "≤ 24 dBm (250 mW)",
+        "< 21 dBm (125 mW)",
+        "< 17 dBm (50 mW)"
+      ],
+      answer: 2,
+      explanation: "簡報第 6 頁與第 18 頁列出，無論是 FCC（5150~5250 MHz、5925~6425 MHz、6525~6875 MHz）或 IC（5925~6875 MHz），仰角高於 30° 的 EIRP 限值皆為 < 21 dBm（即 125 mW）。"
+    },
+    {
+      id: 3,
+      type: "法規標準",
+      isApp: false,
+      question: "3. 下列哪一份法規文件「並非」簡報第 6 頁所列出的仰角大於 30° EIRP 參考測試標準？",
+      options: [
+        "FCC (5GHz): KDB 789033 D02 General UNII Test Procedures New Rules v03",
+        "FCC (6GHz): KDB 987594 D02 U-NII 6 GHz EMC Measurement v03",
+        "IC (6GHz): RSS-248 Issue 3",
+        "ETSI EN 301 893 V2.1.1"
+      ],
+      answer: 3,
+      explanation: "本簡報主要針對北美 FCC（5GHz KDB 789033 D02、6GHz KDB 987594 D02）與加拿大 IC（6GHz RSS-248 Issue 3）規範，未包含歐洲 ETSI EN 301 893。"
+    },
+    {
+      id: 4,
+      type: "評估前置條件",
+      isApp: false,
+      question: "4. 在進行仰角高於 30° 的 EIRP 評估之前，首要必須先確認哪一項前提條件？",
+      options: [
+        "先確認待測物（EUT）的最大調變速率（MCS Index）",
+        "先決定設備的實際安裝方式（Mounting method），並據此定義輻射場型上的 0° 參考基準角",
+        "先將天線增益一律假設為 0 dBi 進行估算",
+        "先確認設備是否具備 DFS 雷達偵測功能"
+      ],
+      answer: 1,
+      explanation: "簡報第 12 頁與第 15 頁皆強調：在評估仰角 > 30° EIRP 之前，必須先確定設備的安裝方式（Mounting method），才能在天線場型仰角平面上正確定義 0° 水平參考角。"
+    },
+    {
+      id: 5,
+      type: "仰角應用判斷題",
+      isApp: true,
+      question: "5. 【情境判斷】一款內建天線的壁掛/抱桿式 Outdoor AP 以垂直方向（Fixed directional 0°）安裝於牆面，以地平線為 0° 基準（天頂為 90°）。請問在評估該設備的 2D 輻射場型切面（如 XZ-Plane）時，哪一個角度範圍屬於「仰角大於 30°」的管制區間？",
+      diagram: `
+        <svg width="340" height="175" viewBox="0 0 340 175">
+          <line x1="20" y1="145" x2="320" y2="145" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="285" y="140" font-size="12" fill="#334155" font-weight="bold">0° (地平線)</text>
+          <text x="25" y="140" font-size="12" fill="#334155" font-weight="bold">180° (後方地平)</text>
+          <line x1="170" y1="145" x2="170" y2="15" stroke="#004b8d" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="175" y="25" font-size="12" fill="#004b8d" font-weight="bold">90° (天頂 Z軸)</text>
+          <line x1="170" y1="145" x2="290" y2="75" stroke="#ef4444" stroke-width="2"/>
+          <line x1="170" y1="145" x2="50" y2="75" stroke="#ef4444" stroke-width="2"/>
+          <path d="M 170 145 L 256 95 A 100 100 0 0 0 84 95 Z" fill="rgba(239, 68, 68, 0.15)"/>
+          <text x="122" y="72" font-size="12" fill="#b91c1c" font-weight="bold">Elevation &gt; 30° 管制區</text>
+          <text x="255" y="115" font-size="11" fill="#b91c1c">30°</text>
+          <text x="65" y="115" font-size="11" fill="#b91c1c">150°</text>
+          <rect x="160" y="130" width="20" height="26" fill="#008a4b" rx="3"/>
+        </svg>
+      `,
+      options: [
+        "僅 0° 到 30° 之間",
+        "以 0° 為水平基準時，從 30° 跨越天頂（90°）至 150° 之間的整個上方扇形區間",
+        "僅 60° 到 120° 之間",
+        "從 180° 到 360° 的下半球區間"
+      ],
+      answer: 1,
+      explanation: "參照簡報第 12 頁與第 16 頁圖示：當水平線兩側分別為 0°（前方地平線）與 180°（後方地平線）時，兩側距離地平線高於 30° 的邊界分別落在 30° 與 150°（180° - 30°），因此整個 30° 至 150° 區間皆屬於仰角大於 30° 的評估範圍。"
+    },
+    {
+      id: 6,
+      type: "仰角應用判斷題",
+      isApp: true,
+      question: "6. 【情境判斷】某指向性戶外 AP 支援三種安裝角度（如簡報第 10、13 頁所示）：Fixed directional (0°)、Tilt (45°) 與 Ceiling 吸頂安裝 (90°)。若該設備宣告可支援 Ceiling (90°) 朝上/朝下水平安裝，評估「仰角 > 30° EIRP」時應如何處理？",
+      diagram: `
+        <svg width="340" height="145" viewBox="0 0 340 145">
+          <rect x="35" y="35" width="14" height="55" fill="#004b8d" rx="2"/>
+          <line x1="15" y1="62" x2="85" y2="62" stroke="#94a3b8" stroke-dasharray="3,3"/>
+          <text x="20" y="115" font-size="11" font-weight="bold" fill="#1e293b">Fixed (0°)</text>
+          <g transform="translate(165, 62) rotate(-45)">
+            <rect x="-7" y="-27" width="14" height="55" fill="#0066b3" rx="2"/>
+          </g>
+          <line x1="130" y1="62" x2="205" y2="62" stroke="#94a3b8" stroke-dasharray="3,3"/>
+          <text x="142" y="115" font-size="11" font-weight="bold" fill="#1e293b">Tilt (45°)</text>
+          <rect x="255" y="55" width="55" height="14" fill="#008a4b" rx="2"/>
+          <line x1="245" y1="62" x2="320" y2="62" stroke="#94a3b8" stroke-dasharray="3,3"/>
+          <text x="250" y="115" font-size="11" font-weight="bold" fill="#008a4b">Ceiling (90°)</text>
+        </svg>
+      `,
+      options: [
+        "只需測試出廠預設的 Fixed (0°) 角度即可，其餘角度由客戶自行負責",
+        "必須依照 Ceiling (90°) 的實際擺放姿態重新對齊地平線 0° 基準，並評估該姿態下所有高於地平線 30° 方向的 EIRP",
+        "Ceiling (90°) 安裝因天線面平行於地面，法規自動豁免仰角測試",
+        "只需將 Fixed (0°) 測得的數值直接減去 3 dB 作為 Ceiling (90°) 結果"
+      ],
+      answer: 1,
+      explanation: "簡報第 10 頁與第 13 頁指出，若支架具備 Fixed (0°)、Tilt (45°)、Ceiling (90°) 等多種安裝調整方式，每一種適用安裝方式都必須重新定義其相對於地平線的 0° 基準面，並評估該安裝姿態下仰角高於 30° 的區域。"
+    },
+    {
+      id: 7,
+      type: "仰角應用判斷題",
+      isApp: true,
+      question: "7. 【情境計算判斷】某戶外 AP 在 Tilt (45°) 向上傾斜安裝時，其主波束（Main lobe）正好朝向天線法線方向（即仰角 45° 方向）。若其傳導輸出功率為 18 dBm，且在該主波束方向的天線增益為 6 dBi，請問該設備是否符合仰角 > 30° 的 EIRP 規範？",
+      options: [
+        "符合，因為傳導功率 18 dBm 小於 21 dBm",
+        "符合，因為只有側瓣（Side lobe）需要計算，主波束不計入",
+        "不符合，因為 45° 仰角已落入「仰角大於 30°」範圍，且其 EIRP = 18 + 6 = 24 dBm，超過 < 21 dBm 限值",
+        "不符合，因為法規禁止任何天線在仰角 45° 方向發射訊號"
+      ],
+      answer: 2,
+      explanation: "當設備以 Tilt 45° 向上傾斜安裝時，仰角 45° 已經落入「仰角 > 30°」的管制區域內。該方向的 EIRP = 18 dBm + 6 dBi = 24 dBm，大於法規限值 21 dBm (125 mW)，因此判定為不符合（Fail）。"
+    },
+    {
+      id: 8,
+      type: "仰角應用判斷題",
+      isApp: true,
+      question: "8. 【認證切面數量判斷】工程師在進行天線 2D 輻射場型（2D cuts）評估仰角 > 30° EIRP 時，若只提供 XZ-Plane 單一切面的計算與圖表，是否符合認證要求？",
+      options: [
+        "符合，只要主極化方向的那一個切面通過即可",
+        "不符合，認證評估時至少必須評估兩個切面（例如 XZ-Plane 與 YZ-Plane）",
+        "符合，除非天線增益超過 10 dBi 才需要第二個切面",
+        "不符合，規定必須提供至少 12 個切面"
+      ],
+      answer: 1,
+      explanation: "簡報第 12 頁與第 13 頁 Note 明確提醒：單一切面僅為示意圖（schematic diagram），在實際認證評估期間，至少必須評估兩個切面（At least two cuts must be evaluated during certification，如 XZ-Plane 與 YZ-Plane）。"
+    },
+    {
+      id: 9,
+      type: "測試方法與技術",
+      isApp: false,
+      question: "9. 關於 SPORTON 提供的仰角 > 30° EIRP 評估方式與多天線技術要求（簡報第 15、16 頁），下列敘述何者「錯誤」？",
+      options: [
+        "Option A 可由客戶提供天線 2D 或 3D 逐度（by each degree）規格書，由實驗室判定仰角 > 30° 最大增益並計算 EIRP",
+        "Option B 可由實驗室在電波暗室（Radiated chamber）轉盤上實際量測 composite gain 並搜尋 30° 至 150° 間最高輻射 EIRP",
+        "若設備支援 Beamforming（波束成形）或 CDD（循環延遲分集），兩者模式都必須符合仰角 > 30° 的 EIRP 限制",
+        "若設備支援 Beamforming，只需測試關閉 Beamforming（單天線模式）的數據即可"
+      ],
+      answer: 3,
+      explanation: "簡報第 15 頁 Note 2 明確規定：若設備支援 Beamforming 或 CDD，兩者都必須符合仰角高於 30° 的 EIRP 規範（both all need to comply），不可僅測單一模式。"
+    },
+    {
+      id: 10,
+      type: "測試報告要求",
+      isApp: false,
+      question: "10. 根據簡報第 18 頁「Test Report Requirements」，測試報告中必須包含哪些必要資訊？",
+      options: [
+        "僅需附上最終 Pass/Fail 數據表即可",
+        "需說明使用的天線類型、證明所有 EIRP 皆符合 125 mW 限制，並解釋如何透過安裝說明、機械/機電控制或軟體演算法將波束控制在 30° 仰角以下",
+        "僅需提供天線廠商的 ISO 9001 品質認證證書",
+        "需附上室外架設地點的建築物結構安全計算書"
+      ],
+      answer: 1,
+      explanation: "簡報第 18 頁列出報告三大必要項目：(a) 說明天線類型；(b) 透過計算、量測或模擬證明所有 EIRP 符合 125 mW (21 dBm) 要求；(c) 解釋波束控制機制（包含安裝指示、機械控制、機電控制或軟體波束控制演算法）。"
+    }
+  ];
+
+  let latestJSContent = "";
+  let latestJSFilename = "";
+
+  function renderQuiz() {
+    const form = document.getElementById("quiz-form");
+    form.innerHTML = "";
+
+    questions.forEach((q, idx) => {
+      const card = document.createElement("div");
+      card.className = `question-card ${q.isApp ? "app-question" : ""}`;
+      card.id = `q-card-${idx}`;
+
+      let diagramHTML = q.diagram ? `<div class="diagram-box">${q.diagram}</div>` : "";
+
+      let optionsHTML = q.options.map((opt, optIdx) => `
+        <label class="option-label" id="opt-label-${idx}-${optIdx}">
+          <input type="radio" name="q${idx}" value="${optIdx}">
+          <span>${String.fromCharCode(65 + optIdx)}. ${opt}</span>
+        </label>
+      `).join("");
+
+      card.innerHTML = `
+        <div class="q-header">
+          <span class="q-tag">${q.type}</span>
+          <span style="font-size:0.85rem; color:#64748b;">10 分</span>
+        </div>
+        <div class="q-title">${q.question}</div>
+        ${diagramHTML}
+        <div class="options">${optionsHTML}</div>
+        <div class="explanation" id="exp-${idx}"></div>
+      `;
+
+      form.appendChild(card);
+    });
+  }
+
+  function triggerDownload(content, filename) {
+    const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadLatestJS() {
+    if (latestJSContent && latestJSFilename) {
+      triggerDownload(latestJSContent, latestJSFilename);
+    }
+  }
+
+  function submitQuiz() {
+    const nameInput = document.getElementById("tester-name");
+    const deptInput = document.getElementById("tester-dept");
+    const testerName = nameInput.value.trim();
+    const testerDept = deptInput.value.trim();
+
+    if (!testerName) {
+      alert("請先輸入「測試者姓名」再送出考卷！");
+      nameInput.focus();
+      return;
+    }
+
+    let score = 0;
+    const answersRecord = [];
+
+    questions.forEach((q, idx) => {
+      const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+      const expBox = document.getElementById(`exp-${idx}`);
+
+      q.options.forEach((_, optIdx) => {
+        const lbl = document.getElementById(`opt-label-${idx}-${optIdx}`);
+        lbl.classList.remove("correct-opt", "wrong-opt");
+      });
+
+      const correctLabel = document.getElementById(`opt-label-${idx}-${q.answer}`);
+      correctLabel.classList.add("correct-opt");
+
+      const correctLetter = String.fromCharCode(65 + q.answer);
+
+      if (!selected) {
+        expBox.className = "explanation show fail";
+        expBox.innerHTML = `<strong>⚠️ 未作答！</strong> 正確答案為 <strong>${correctLetter}</strong>。<br>${q.explanation}`;
+        answersRecord.push({
+          questionId: q.id,
+          category: q.type,
+          selectedOption: null,
+          selectedText: "未作答",
+          correctOption: correctLetter,
+          isCorrect: false
+        });
+      } else {
+        const userAns = parseInt(selected.value, 10);
+        const userLetter = String.fromCharCode(65 + userAns);
+        const isCorrect = (userAns === q.answer);
+
+        if (isCorrect) {
+          score += 10;
+          expBox.className = "explanation show pass";
+          expBox.innerHTML = `<strong>✅ 答對了！</strong> ${q.explanation}`;
+        } else {
+          const wrongLabel = document.getElementById(`opt-label-${idx}-${userAns}`);
+          wrongLabel.classList.add("wrong-opt");
+          expBox.className = "explanation show fail";
+          expBox.innerHTML = `<strong>❌ 答錯了！</strong> 正確答案為 <strong>${correctLetter}</strong>。<br>${q.explanation}`;
+        }
+
+        answersRecord.push({
+          questionId: q.id,
+          category: q.type,
+          selectedOption: userLetter,
+          selectedText: q.options[userAns],
+          correctOption: correctLetter,
+          isCorrect: isCorrect
+        });
+      }
+    });
+
+    // 組合測驗結果物件並轉為 JS 檔案格式
+    const now = new Date();
+    const timestamp = now.toISOString();
+    const safeName = testerName.replace(/[\\/:*?"<>|\s]+/g, "_");
+    const dateStr = now.getFullYear().toString() +
+      String(now.getMonth() + 1).padStart(2, "0") +
+      String(now.getDate()).padStart(2, "0") + "_" +
+      String(now.getHours()).padStart(2, "0") +
+      String(now.getMinutes()).padStart(2, "0");
+
+    const resultData = {
+      examTitle: "仰角大於 30° EIRP 法規與測試實務測驗 (V1.03)",
+      testerName: testerName,
+      departmentOrId: testerDept || "未填寫",
+      submittedAt: timestamp,
+      totalScore: score,
+      maxScore: 100,
+      passed: score >= 60,
+      details: answersRecord
+    };
+
+    latestJSFilename = `EIRP_Quiz_Result_${safeName}_${dateStr}.js`;
+    latestJSContent = `// 自動產生的測驗結果紀錄檔\n` +
+      `const quizResult = ${JSON.stringify(resultData, null, 2)};\n\n` +
+      `if (typeof module !== "undefined" && module.exports) {\n` +
+      `  module.exports = quizResult;\n` +
+      `}\n`;
+
+    // 自動下載 .js 檔
+    triggerDownload(latestJSContent, latestJSFilename);
+
+    // 顯示結果面板
+    const resultPanel = document.getElementById("result-panel");
+    const resultTesterInfo = document.getElementById("result-tester-info");
+    const scoreDisplay = document.getElementById("score-display");
+    const scoreComment = document.getElementById("score-comment");
+    const jsPreviewBox = document.getElementById("js-preview-box");
+    const reDownloadBtn = document.getElementById("re-download-btn");
+
+    resultPanel.style.display = "block";
+    reDownloadBtn.style.display = "inline-block";
+    resultTesterInfo.textContent = `測試者：${testerName}${testerDept ? `（${testerDept}）` : ""}`;
+    scoreDisplay.textContent = `${score} / 100`;
+    jsPreviewBox.textContent = latestJSContent;
+
+    if (score === 100) {
+      scoreComment.textContent = "太強了！您已完全掌握仰角 > 30° EIRP 法規與實務判斷要點！";
+    } else if (score >= 80) {
+      scoreComment.textContent = "表現優秀！對於安裝角度轉換與法規限值具備高度理解。";
+    } else if (score >= 60) {
+      scoreComment.textContent = "已及格，建議再複習一下安裝傾斜角（Tilt / Ceiling）與多切面評估規範。";
+    } else {
+      scoreComment.textContent = "建議重新檢視下方各題解析，特別留意 30°~150° 仰角定義與 21 dBm 限值條件。";
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetQuiz() {
+    document.getElementById("result-panel").style.display = "none";
+    document.getElementById("re-download-btn").style.display = "none";
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  renderQuiz();
+</script>
+
+</body>
+</html>
